@@ -25,6 +25,27 @@ package_facet docs (pkg) : FilePath := do
     let page := out / "doc" / "Challenge.html"
     let html ← IO.FS.readFile page
     for name in ["adjPoly", "IsDS", "isoSetoid", "count", "main"] do
-      unless html.contains s!"ConnectedDS.{name}" do
+      unless html.contains s!"id=\"ConnectedDS.{name}\"" do
         error s!"Missing ConnectedDS.{name} from the public API documentation"
+    -- Imported modules live outside this single-module index. Link to their
+    -- sources at the Lean commit and matching Mathlib release used here.
+    let mut linked := html.replace "href=\"./Init.html\""
+      s!"href=\"https://github.com/leanprover/lean4/blob/{Lean.githash}/src/Init.lean\""
+    let challenge ← IO.FS.readFile (pkg.dir / ".." / "Challenge.lean")
+    for line in challenge.splitOn "\n" do
+      if let ["public", "import", name] := line.trimAscii.copy.splitOn " " then
+        if name.startsWith "Mathlib." then
+          let mod := name.replace "." "/"
+          let base := s!"https://github.com/leanprover-community/mathlib4/blob/v{Lean.versionString}"
+          linked := linked.replace s!"href=\"./{mod}.html\"" s!"href=\"{base}/{mod}.lean\""
+    if linked.contains "href=\"./Mathlib/" || linked.contains "href=\"./Init.html\"" then
+      error "Unresolved dependency link in the API documentation"
+    IO.FS.writeFile page linked
+    let index := out / "doc" / "index.html"
+    let home ← IO.FS.readFile index
+    let intro := "<h1>Connected graphs determined by their adjacency spectrum</h1>" ++
+      "<p>Quanyu Tang and Wei Wang</p>" ++
+      "<p><a href=\"./Challenge.html#ConnectedDS.main\">Main theorem</a> · " ++
+      "<a href=\"./Challenge.html\">Definitions and statement</a></p>"
+    IO.FS.writeFile index (home.replace "<h1> Welcome to the documentation page </h1>" intro)
     return page

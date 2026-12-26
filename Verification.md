@@ -52,15 +52,18 @@ script also prints the axiom report. These checks are separate from
 On the Linux runners the [preflight script](scripts/check-lean-sources.py)
 excludes `.lake/packages` from the GitHub Actions tar archive. The workflow
 already downloads Mathlib's own cache. Archiving that directory a second
-time can exhaust the runner's disk. All dependencies remain available to
-the build and the checkers.
+time can exhaust the runner's disk. The hosted comparison job uses a fresh
+temporary download directory and discards its compressed Mathlib archives
+after extraction to make room for both Lean exports. All dependencies remain
+available to the build and the checkers. Local runs keep the user's cache.
 
 The optional [documentation project](docbuild/lakefile.lean) builds an
 API reference for the four definitions and theorem in `Challenge.lean`.
 Its `PalomarTemplate:docs` target keeps the name used in the starter
 workflow. It runs [doc-gen4](docbuild/api/lakefile.toml) on the compiled
 challenge and checks that the generated page includes all five declarations.
-Limiting the index to that module avoids regenerating thousands of Mathlib
+The index covers that module. Its import links open the corresponding Lean
+and Mathlib sources, saving the cost of rebuilding thousands of dependency
 pages on each run. The proof uses the root project only.
 
 After fetching the Mathlib cache, run `lake build PalomarTemplate:docs`

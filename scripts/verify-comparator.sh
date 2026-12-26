@@ -19,6 +19,17 @@ for required_command in bwrap lake lean python3; do
   fi
 done
 
+# Make room for both exports. Only remove this job's compressed downloads,
+# leaving all unpacked dependencies and any personal Mathlib cache intact.
+if [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted &&
+      ${GITHUB_JOB:-} == comparator && -n ${RUNNER_TEMP:-} &&
+      ${MATHLIB_CACHE_DIR:-} == "$RUNNER_TEMP/connected-ds-archives" &&
+      -d $MATHLIB_CACHE_DIR && ! -L $MATHLIB_CACHE_DIR ]]; then
+  du -sh "$MATHLIB_CACHE_DIR"
+  lake exe cache clean!
+  df -h . /tmp
+fi
+
 toolchain=$(tr -d '[:space:]' < lean-toolchain)
 prefix=$(lean --print-prefix)
 for tool in lake leanexport leanchecker nanoda_bin con-ron; do
@@ -54,12 +65,13 @@ if "external_kernels" in config:
 config.pop("enable_nanoda", None)
 config["external_kernels"] = {
     "nanoda": [f"{prefix}/bin/nanoda_bin"],
-    "con-ron": [f"{prefix}/bin/con-ron"],
+    "con-ron": [f"{prefix}/bin/con-ron", "--jobs=2", "--progress=60s"],
 }
 pathlib.Path(destination).write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
 PY
 
 python3 scripts/check-statement.py
+export LEAN_NUM_THREADS="${LEAN_NUM_THREADS:-2}"
 ulimit -s 65536
 lake comparator --config "$config"
 lake env lean verification/Audit.lean

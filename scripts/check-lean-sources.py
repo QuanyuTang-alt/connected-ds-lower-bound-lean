@@ -91,6 +91,14 @@ def configure_ci_archive() -> None:
     print("Excluding .lake/packages from the GitHub Actions tar archive.")
     with Path(os.environ["GITHUB_ENV"]).open("a", encoding="utf-8") as env:
         env.write("TAR_OPTIONS=--exclude=.lake/packages\n")
+        if (os.getenv("GITHUB_JOB") == "comparator"
+                and os.getenv("RUNNER_ENVIRONMENT") == "github-hosted"
+                and os.getenv("RUNNER_TEMP") and not os.getenv("MATHLIB_CACHE_DIR")):
+            # Give this job its own fresh download directory. The archives
+            # there are dispensable once the extracted files are in .lake.
+            cache = Path(os.environ["RUNNER_TEMP"]) / "connected-ds-archives"
+            cache.mkdir(mode=0o700)
+            env.write(f"MATHLIB_CACHE_DIR={cache}\n")
 
 
 def main() -> int:
