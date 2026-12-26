@@ -7,8 +7,8 @@ if every graph with the same adjacency characteristic polynomial is isomorphic
 to it. The competing graph may be disconnected.
 
 Let $D_N^{\mathrm{con}}$ be the number of isomorphism classes of connected DS
-graphs on $N$ vertices. Each class counts once. There is an absolute constant
-$C > 0$ such that, for all sufficiently large integers $N$,
+graphs on $N$ vertices. Each class counts once. There is a positive absolute
+constant $C$ such that, for all sufficiently large integers $N$,
 
 $$
 D_N^{\mathrm{con}} \geq 2^{\binom{N}{2} - C N^2 / \sqrt{\log N}}.
