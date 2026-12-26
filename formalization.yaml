@@ -13,19 +13,22 @@ project:
   license: "Apache-2.0"
 
 classification:
-  arxiv: ["math.CO"]
+  arxiv: ["math.CO", "math.SP"]
   msc2020: ["05C50", "05C30", "05C80"]
 
 sources:
   - title: "Logarithmic asymptotics for the number of graphs determined by their spectrum"
     authors: ["Quanyu Tang", "Wei Wang"]
-    type: "paper"
-    location: "Logarithmic_asymptotics_for_DS_graphs_v2.tex, Introduction, definitions of DS and D_N and theorem thm:count"
+    id: "https://hexagonmath.org/2612.08567v1"
+    type: "preprint"
+    location: "Section 1, definitions of DS and D_N (p. 1) and Theorem 1 (p. 2, TeX label thm:count)"
     relationship: "formalizes"
+    license: "https://hexagonmath.org/licenses/nonexclusive-distrib/1.0/"
     note: >-
-      The statement follows the supplied manuscript. The construction
-      reuses the Lean proof of the connected lower bound developed for an
-      earlier manuscript. The manuscript is separate from this repository.
+      Hexagon preprint 2612.08567v1, 26 December 2026. Section 1.4 (p. 4)
+      cites ConnectedDS.main in Solution.lean at commit
+      ccf2def05893596a6c68e85e6a819b40f9d79b9b. The construction reuses
+      the proof of the connected lower bound from an earlier manuscript.
 
 related_formalizations: []
 
@@ -59,21 +62,22 @@ automation:
         auxiliary proofs, and used Lean, Lake and Mathlib to compile,
         diagnose errors and audit the theorem's axiom dependencies.
       prompting_notes: >-
-        The authors supplied the original argument. The revision checks the
-        statement against the supplied TeX and removes the connectedness
-        restriction from the target count.
+        The authors supplied the original argument. The revision extends
+        the count from the connected subfamily to all DS classes and
+        takes the base-two logarithm as in Theorem 1.
   notes: >-
-    The authors supplied the mathematics. Codex wrote and checked the Lean
-    development and prepared the comparison files. No independent human
-    review of this translation is claimed.
+    Codex wrote and checked the Lean development and prepared the comparison
+    files. Section 1.5 of the preprint and the Hexagon record describe the
+    authors' use of AI tools in the mathematical work and the formalization.
+    No independent human review of the translation is claimed.
 
 fidelity:
   divergences: >-
     The characteristic polynomial test is proved equivalent to equality
     of adjacency eigenvalues with multiplicity. Equal polynomials force
     equal orders, so Fin N includes every competitor up to relabelling.
-    The formal argument adjusts finite size
-    budgets and uses alternative estimates, including an energy argument
+    The formal argument adjusts finite size budgets and uses alternative
+    estimates, including an energy argument
     for concentration of binary sums and a spectral variance argument for
     locating the attached cliques. It does not transcribe every intermediate
     result in the manuscript. The separate Challenge contains one deliberate
@@ -83,14 +87,14 @@ review:
   status: "self-assessed"
   reviewers: []
   notes: >-
-    Codex compared the definitions and quantifiers with the manuscript,
+    Codex compared the definitions and quantifiers with Theorem 1 of the preprint,
     checked the build and inspected the transitive axioms of the result.
     These checks are part of the development process.
 
 alignment:
   namespace: "ConnectedDS"
   statements:
-    - source: "Introduction, theorem thm:count in Logarithmic_asymptotics_for_DS_graphs_v2.tex"
+    - source: "hexagon:2612.08567v1, Theorem 1 (p. 2, thm:count)"
       lean: "ConnectedDS.main"
       module: "Solution"
       status: "proved"

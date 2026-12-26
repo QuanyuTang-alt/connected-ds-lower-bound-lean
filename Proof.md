@@ -8,8 +8,9 @@ auxiliary data. The final theorem counts ordinary graphs.
 
 ## 1. What the theorem counts
 
-In the manuscript, $D_N$ counts all unlabelled simple undirected graphs
-on $N$ vertices that are determined by their adjacency spectrum (DS).
+On [page 1 of the paper](https://hexagonmath.org/pdf/2612.08567v1#page=1),
+$D_N$ counts all unlabelled simple undirected graphs on $N$ vertices
+that are determined by their adjacency spectrum (DS).
 Both the graph and any cospectral competitor may be disconnected.
 [Definitions](ConnectedDS/Definitions.lean) uses `Fin N` to label the
 vertices. The relation `isoSetoid` identifies isomorphic DS graphs, so
@@ -103,8 +104,8 @@ input count. The final application sets its coefficient to zero.
 
 ## 5. Pass from the constructed graphs to the main theorem
 
-The construction gives connected graphs. The manuscript explains why
-just before the figure labelled `fig:assembly`. Write $D_N^{\mathrm{con}}$
+The construction gives connected graphs, as explained below
+[Figure 7 on p. 35][fig:assembly]. Write $D_N^{\mathrm{con}}$
 for the number of connected DS classes on $N$ vertices. In Lean,
 `Scheme.lower` gives an exponential lower bound for this number,
 `connectedCount N`. Distinct connected DS classes stay distinct among
@@ -119,7 +120,7 @@ $$
 $$
 
 The strict positivity justifies taking the base-two logarithm. This gives
-the manuscript's theorem `thm:count`, formalized as
+[Theorem 1][thm:count], formalized as
 [`ConnectedDS.main`](Solution.lean).
 
 $$
@@ -130,33 +131,50 @@ Lean uses `Real.logb 2` on the left and the natural logarithm `Real.log`
 under the square root. The same constant works for all sufficiently large
 natural numbers, as expressed by the filter `atTop`.
 
-## Relation to the informal argument
+## Correspondence with the paper
 
-The source is Quanyu Tang and Wei Wang's *Logarithmic asymptotics for the
-number of graphs determined by their spectrum*, supplied as
-`Logarithmic_asymptotics_for_DS_graphs_v2.tex`. The Lean development uses
+The links below use the numbering in Quanyu Tang and Wei Wang's
+[Hexagon preprint 2612.08567v1](https://hexagonmath.org/2612.08567v1).
+The [TeX source](https://hexagonmath.org/src/2612.08567v1/files) labels
+Theorem 1 as `thm:count`. The Lean development uses
 Mathlib's proofs of the real spectral theorem and Dirichlet's theorem on
 primes in arithmetic progressions. See [SpectralRank](ConnectedDS/SpectralRank.lean) and
 [FormExists](ConnectedDS/FormExists.lean).
 
-The table matches proof ideas in the manuscript to Lean declarations.
-Intermediate statements and estimates can differ. For example, the
-manuscript derives a surviving fraction of $1-o(1)$ from `prop:core` and
-`prop:encode`. Lean proves that at least half survive, which costs at most
+The table matches proof ideas to Lean declarations. Intermediate
+estimates can differ. For example, the [proof on p. 6][prop:core]
+deduces a surviving fraction of $1-o(1)$ from Propositions 2.2 and 2.3.
+Lean proves that at least half survive, which costs at most
 one bit in the final bound. Neither the statement nor the proof of
 `ConnectedDS.main` gives a practical threshold for $N$.
 
-| Manuscript label | Mathematical step | Related Lean declarations |
+| Paper | Mathematical step | Related Lean declarations |
 | --- | --- | --- |
-| `lem:gram` | Recover a generating marked graph from walk moments | [`iso_of_moments`](ConnectedDS/MarkedGraph.lean) |
-| `eq:poly`, `lem:coeff` | Identify a generating input from the determinant coefficients | [`code` and `identify_code`](ConnectedDS/CoefficientLists.lean) |
-| `lem:completion` | Complete a symmetric integer matrix | [`unit_extension`](ConnectedDS/UnitExtension.lean) |
-| `sec:walks`, `prop:core` | Count marked types and construct the two families | [`core_reps`](ConnectedDS/OrbitReps.lean), [`Window.families`](ConnectedDS/InputTheorem.lean) |
-| `lem:sep` | Bound collisions under a rational substitution | [`separation`](ConnectedDS/Separation.lean), [`pole_step`](ConnectedDS/Substitution.lean) |
-| `lem:read` | Recover short walk counts and the marked base | [`equal_moments`](ConnectedDS/Calibration.lean), [`unpacks`](ConnectedDS/UnpackReader.lean) |
-| `lem:cells` | Recognize the graph encoding the signed matrices | [`recognition`](ConnectedDS/CellRecognition.lean) |
-| `sec:assembly` | Realize the substitutions and fit the prescribed order | [`engine_encodes`](ConnectedDS/Apparatus.lean), [`allocate`](ConnectedDS/Dimensions.lean) |
-| `lem:words` | Recover the same attachment in a cospectral graph | [`read_lists`](ConnectedDS/ReadLists.lean), [`Prepared.recover`](ConnectedDS/TrialSetup.lean) |
-| `sec:assembly`, `prop:encode` | Apply successive substitutions and choose one attachment | [`iteration`](ConnectedDS/Iteration.lean), [`choose_attachment`](ConnectedDS/ChooseAttachment.lean) |
-| `eq:join`, `prop:encode` | Show that the surviving inputs give DS graphs with distinct spectra | [`cancel_code`](ConnectedDS/CoefficientLists.lean), [`survivors`](ConnectedDS/Stage.lean) |
-| `thm:count` | Deduce the logarithmic bound for all unlabelled DS graphs | [`Scheme.lower`](ConnectedDS/Existence.lean), [`connectedCount_le_count`](ConnectedDS/Counting.lean), [`ConnectedDS.main`](Solution.lean) |
+| [Lemma 2.1][lem:gram] | Recover a generating marked graph from walk moments | [`iso_of_moments`](ConnectedDS/MarkedGraph.lean) |
+| [Eq. (2.5)][eq:poly], [Lemma 2.4][lem:coeff] | Identify a generating input from the determinant coefficients | [`code` and `identify_code`](ConnectedDS/CoefficientLists.lean) |
+| [Lemma 3.4][lem:completion] | Complete a symmetric integer matrix | [`unit_extension`](ConnectedDS/UnitExtension.lean) |
+| [§4][sec:walks], [Prop. 2.2][prop:core] | Count marked types and construct the two families | [`core_reps`](ConnectedDS/OrbitReps.lean), [`Window.families`](ConnectedDS/InputTheorem.lean) |
+| [Lemma 5.1][lem:sep] | Bound collisions under a rational substitution | [`separation`](ConnectedDS/Separation.lean), [`pole_step`](ConnectedDS/Substitution.lean) |
+| [Lemma 6.1][lem:read] | Recover short walk counts and the marked base | [`equal_moments`](ConnectedDS/Calibration.lean), [`unpacks`](ConnectedDS/UnpackReader.lean) |
+| [Lemma 7.1][lem:cells] | Recognize the graph encoding the signed matrices | [`recognition`](ConnectedDS/CellRecognition.lean) |
+| [§§8.1–8.4][sec:assembly] | Realize the substitutions and fit the prescribed order | [`engine_encodes`](ConnectedDS/Apparatus.lean), [`allocate`](ConnectedDS/Dimensions.lean) |
+| [Lemma 8.1][lem:words] | Recover the same attachment in a cospectral graph | [`read_lists`](ConnectedDS/ReadLists.lean), [`Prepared.recover`](ConnectedDS/TrialSetup.lean) |
+| [§8.6](https://hexagonmath.org/pdf/2612.08567v1#page=37), [Prop. 2.3][prop:encode] | Apply successive substitutions and choose one attachment | [`iteration`](ConnectedDS/Iteration.lean), [`choose_attachment`](ConnectedDS/ChooseAttachment.lean) |
+| [Eq. (2.4)][eq:join], [Prop. 2.3][prop:encode] | Show that the surviving inputs give DS graphs with distinct spectra | [`cancel_code`](ConnectedDS/CoefficientLists.lean), [`survivors`](ConnectedDS/Stage.lean) |
+| [Theorem 1][thm:count] | Deduce the logarithmic bound for all unlabelled DS graphs | [`Scheme.lower`](ConnectedDS/Existence.lean), [`connectedCount_le_count`](ConnectedDS/Counting.lean), [`ConnectedDS.main`](Solution.lean) |
+
+[fig:assembly]: https://hexagonmath.org/pdf/2612.08567v1#page=35
+[lem:gram]: https://hexagonmath.org/pdf/2612.08567v1#page=5
+[eq:poly]: https://hexagonmath.org/pdf/2612.08567v1#page=6
+[lem:coeff]: https://hexagonmath.org/pdf/2612.08567v1#page=6
+[lem:completion]: https://hexagonmath.org/pdf/2612.08567v1#page=10
+[sec:walks]: https://hexagonmath.org/pdf/2612.08567v1#page=12
+[prop:core]: https://hexagonmath.org/pdf/2612.08567v1#page=6
+[lem:sep]: https://hexagonmath.org/pdf/2612.08567v1#page=17
+[lem:read]: https://hexagonmath.org/pdf/2612.08567v1#page=19
+[lem:cells]: https://hexagonmath.org/pdf/2612.08567v1#page=27
+[sec:assembly]: https://hexagonmath.org/pdf/2612.08567v1#page=31
+[lem:words]: https://hexagonmath.org/pdf/2612.08567v1#page=35
+[prop:encode]: https://hexagonmath.org/pdf/2612.08567v1#page=6
+[eq:join]: https://hexagonmath.org/pdf/2612.08567v1#page=6
+[thm:count]: https://hexagonmath.org/pdf/2612.08567v1#page=2

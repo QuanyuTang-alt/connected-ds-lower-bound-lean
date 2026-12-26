@@ -44,8 +44,10 @@ package_facet docs (pkg) : FilePath := do
     let index := out / "doc" / "index.html"
     let home ← IO.FS.readFile index
     let intro := "<h1>Logarithmic asymptotics for the number of graphs determined by their spectrum</h1>" ++
-      "<p>Quanyu Tang and Wei Wang</p>" ++
-      "<p><a href=\"./Challenge.html#ConnectedDS.main\">Main theorem</a> · " ++
+      "<p>Quanyu Tang and Wei Wang · " ++
+      "<a href=\"https://hexagonmath.org/2612.08567v1\">Hexagon 2612.08567v1</a></p>" ++
+      "<p><a href=\"https://hexagonmath.org/pdf/2612.08567v1#page=2\">Theorem 1 in the paper</a> · " ++
+      "<a href=\"./Challenge.html#ConnectedDS.main\">Theorem 1 in Lean</a> · " ++
       "<a href=\"./Challenge.html\">Definitions and statement</a></p>"
     IO.FS.writeFile index (home.replace "<h1> Welcome to the documentation page </h1>" intro)
     return page

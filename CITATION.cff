@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Please cite the Hexagon preprint when referring to this formalization of Theorem 1."
+type: software
+title: "Lean formalization of Logarithmic asymptotics for the number of graphs determined by their spectrum"
+authors:
+  - family-names: Tang
+    given-names: Quanyu
+    orcid: "https://orcid.org/0009-0007-6731-9664"
+  - family-names: Wang
+    given-names: Wei
+repository-code: "https://github.com/QuanyuTang-alt/connected-ds-lower-bound-lean"
+license: Apache-2.0
+preferred-citation:
+  type: generic
+  title: "Logarithmic asymptotics for the number of graphs determined by their spectrum"
+  authors:
+    - family-names: Tang
+      given-names: Quanyu
+      orcid: "https://orcid.org/0009-0007-6731-9664"
+    - family-names: Wang
+      given-names: Wei
+  year: 2026
+  date-published: "2026-12-26"
+  notes: "Hexagon preprint hexagon:2612.08567v1"
+  url: "https://hexagonmath.org/2612.08567v1"

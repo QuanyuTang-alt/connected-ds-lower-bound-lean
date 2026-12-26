@@ -1,5 +1,21 @@
 # Verification
 
+## Version cited in the paper
+
+[Section 1.4](https://hexagonmath.org/pdf/2612.08567v1#page=4) of
+[hexagon:2612.08567v1](https://hexagonmath.org/2612.08567v1) cites
+[`ConnectedDS.main` in `Solution.lean`](https://github.com/QuanyuTang-alt/connected-ds-lower-bound-lean/blob/ccf2def05893596a6c68e85e6a819b40f9d79b9b/Solution.lean).
+To reproduce the [verification run for that commit](https://github.com/QuanyuTang-alt/connected-ds-lower-bound-lean/actions/runs/51911643534),
+start from a fresh clone at the cited revision.
+
+```sh
+git clone https://github.com/QuanyuTang-alt/connected-ds-lower-bound-lean.git
+cd connected-ds-lower-bound-lean
+git checkout --detach ccf2def05893596a6c68e85e6a819b40f9d79b9b
+```
+
+## Build and audit
+
 The project pins Lean 4.37.1 and Mathlib in [lean-toolchain](lean-toolchain)
 and [lake-manifest.json](lake-manifest.json). Run the following from the
 repository root with [Elan](https://github.com/leanprover/elan) installed.
@@ -29,7 +45,9 @@ lower bound and the lemmas relating the two counts and the two descriptions
 of cospectrality.
 
 The [comparison configuration](comparator.json) selects `ConnectedDS.main`,
-the logarithmic lower bound of `thm:count` for all unlabelled DS graphs.
+the logarithmic lower bound for all unlabelled DS graphs in
+[Theorem 1](https://hexagonmath.org/pdf/2612.08567v1#page=2)
+([TeX source](https://hexagonmath.org/src/2612.08567v1/files), label `thm:count`).
 Every definition is fixed in the challenge, so there are no unspecified
 definition values for the solution to supply. The source checks also compare
 the definition text and theorem signatures.
@@ -76,9 +94,9 @@ in `docbuild/`. The reference is in `docbuild/.lake/build/doc/Challenge.html`.
 
 ## Provenance
 
-[formalization.yaml](formalization.yaml) records the manuscript, the
+[formalization.yaml](formalization.yaml) records the preprint, the
 role of Codex and the scope of the review. No independent human review is claimed.
 
 The repository uses the [Apache 2.0 license](LICENSE). The verification
 scripts and workflow draw on the [Palomar starter project](https://github.com/PalomarRegistry/PalomarTemplate/tree/40509cb5b9a2721d6b662ad4f44dcb59e1b7d3b6).
-The manuscript is separate from this distribution.
+The preprint is distributed separately by [Hexagon](https://hexagonmath.org/2612.08567v1).
