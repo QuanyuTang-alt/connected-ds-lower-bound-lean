@@ -123,7 +123,7 @@ laws. The hypotheses no longer mention the multiaffine list test. -/
 theorem lower_bound_of_experiments {a b c u v : ℝ} (hc : 0 < c) (hu : 0 ≤ u) (hv : 0 ≤ v)
     (hex : ∀ᶠ N : ℕ in atTop, ∃ D : Experiment N, D.Recognition ∧ D.Estimates a b c u v) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ N : ℕ in atTop,
-      (2 : ℝ) ^ ((N.choose 2 : ℝ) - C * (N : ℝ)^2 / √(log N)) ≤ (count N : ℝ) := by
+      (2 : ℝ) ^ ((N.choose 2 : ℝ) - C * (N : ℝ)^2 / √(log N)) ≤ (connectedCount N : ℝ) := by
   apply lower_bound_of_stages (a := a) (b := b) hc hu hv
   filter_upwards [hex] with N h
   obtain ⟨D, hr, he⟩ := h

@@ -1,6 +1,7 @@
 module
 
 public import ConnectedDS.MarkedGraph
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 public section
 open Matrix

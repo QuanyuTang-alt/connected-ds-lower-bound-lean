@@ -2,13 +2,12 @@
 version: "v0.4"
 
 project:
-  name: "A lower bound for the number of connected graphs determined by their adjacency spectrum"
+  name: "Logarithmic asymptotics for the number of graphs determined by their spectrum"
   description: >-
-    For all sufficiently large integers N, at least
-    2^(binom(N,2) - C N^2 / sqrt(log N)) isomorphism classes of connected
-    simple graphs on N vertices are determined by their adjacency spectrum,
-    for an absolute constant C > 0. The logarithm is natural. The uniqueness
-    assertion includes comparisons with disconnected graphs.
+    Let D_N count all unlabelled simple undirected graphs on N vertices
+    determined by their adjacency spectrum. There is an absolute constant
+    C > 0 such that log_2 D_N >= binom(N,2) - C N^2 / sqrt(log N) for
+    every sufficiently large N. The logarithm in the error term is natural.
   authors: ["Quanyu Tang", "Wei Wang"]
   responsible_maintainers: ["Quanyu Tang"]
   license: "Apache-2.0"
@@ -18,15 +17,15 @@ classification:
   msc2020: ["05C50", "05C30", "05C80"]
 
 sources:
-  - title: "A lower bound for the number of connected graphs determined by their adjacency spectrum"
+  - title: "Logarithmic asymptotics for the number of graphs determined by their spectrum"
     authors: ["Quanyu Tang", "Wei Wang"]
     type: "paper"
-    location: "Version 7 manuscript, definition of graphs and spectra and final theorem (label main)"
+    location: "Logarithmic_asymptotics_for_DS_graphs_v2.tex, Introduction, definitions of DS and D_N and theorem thm:count"
     relationship: "formalizes"
     note: >-
-      The authors' informal proof supplied for this project is the source of
-      the statement and the construction. The manuscript is not distributed
-      with the Lean development.
+      The statement follows the supplied manuscript. The construction
+      reuses the Lean proof of the connected lower bound developed for an
+      earlier manuscript. The manuscript is separate from this repository.
 
 related_formalizations: []
 
@@ -34,8 +33,9 @@ status:
   scope: >-
     ConnectedDS.main proves the full asymptotic lower bound. It quantifies
     over a single positive real constant and all sufficiently large natural
-    numbers. The count uses the quotient of connected DS graphs by
-    isomorphism. The proof does not give a practical numerical threshold.
+    numbers. The count uses the quotient of all DS graphs by isomorphism.
+    A lower bound for the connected subfamily suffices. The proof does
+    not give a practical numerical threshold.
     Only the main theorem is a comparison target. Intermediate statements
     and constants have been adapted to the Lean proof.
   sorry_count: 0
@@ -59,8 +59,9 @@ automation:
         auxiliary proofs, and used Lean, Lake and Mathlib to compile,
         diagnose errors and audit the theorem's axiom dependencies.
       prompting_notes: >-
-        The request identified the source manuscript, the exact lower
-        bound, the authors, and the requirement for an unconditional proof.
+        The authors supplied the original argument. The revision checks the
+        statement against the supplied TeX and removes the connectedness
+        restriction from the target count.
   notes: >-
     The authors supplied the mathematics. Codex wrote and checked the Lean
     development and prepared the comparison files. No independent human
@@ -68,10 +69,10 @@ automation:
 
 fidelity:
   divergences: >-
-    No change to the conclusion or its hypotheses is known. Fin N labels
-    the vertices from zero. Equality of characteristic polynomials forces
-    equal orders, so the single vertex type in the statement includes every
-    competitor up to relabelling. The formal argument adjusts finite size
+    The characteristic polynomial test is proved equivalent to equality
+    of adjacency eigenvalues with multiplicity. Equal polynomials force
+    equal orders, so Fin N includes every competitor up to relabelling.
+    The formal argument adjusts finite size
     budgets and uses alternative estimates, including an energy argument
     for concentration of binary sums and a spectral variance argument for
     locating the attached cliques. It does not transcribe every intermediate
@@ -84,19 +85,20 @@ review:
   notes: >-
     Codex compared the definitions and quantifiers with the manuscript,
     checked the build and inspected the transitive axioms of the result.
-    The same agent developed the proof and performed these checks.
+    These checks are part of the development process.
 
 alignment:
   namespace: "ConnectedDS"
   statements:
-    - source: "Final theorem (label main) of the version 7 manuscript"
+    - source: "Introduction, theorem thm:count in Logarithmic_asymptotics_for_DS_graphs_v2.tex"
       lean: "ConnectedDS.main"
       module: "Solution"
       status: "proved"
       note: >-
         An eventual statement at the natural-number filter atTop gives
-        the bound for every sufficiently large order. The exponent and
-        the power of two are real, and Real.log is the natural logarithm.
+        the bound for every sufficiently large order. Real.logb 2 applies
+        to the count of all DS classes. Real.log is the natural logarithm
+        under the square root.
 
 acknowledgements: >-
   Lean and Mathlib provide the underlying libraries. The repository layout

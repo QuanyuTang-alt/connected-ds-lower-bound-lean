@@ -71,13 +71,13 @@ theorem lower_of_survivors {n N : ℕ} {A B : ℝ} {m : ℕ}
     (hn : 1 ≤ n) (hle : n ≤ N) (hlog : 1 ≤ log N) (hB : 0 ≤ B)
     (hsize : (N : ℝ) - n ≤ A * N / √(log N))
     (hcore : (2 : ℝ) ^ ((n.choose 2 : ℝ) - B * n * log n ^ 3) ≤ m)
-    (hsurvive : m ≤ 2 * count N) :
+    (hsurvive : m ≤ 2 * connectedCount N) :
     (2 : ℝ) ^ ((N.choose 2 : ℝ) - (A + 24 * B + 1) * (N : ℝ)^2 / √(log N)) ≤
-      (count N : ℝ) := by
+      (connectedCount N : ℝ) := by
   refine (Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2)
     (exponent_bound hn hle hlog hB hsize)).trans ?_
   rw [Real.rpow_sub_one (by norm_num : (2 : ℝ) ≠ 0)]
-  have hm : (m : ℝ) ≤ 2 * (count N : ℝ) := by exact_mod_cast hsurvive
+  have hm : (m : ℝ) ≤ 2 * (connectedCount N : ℝ) := by exact_mod_cast hsurvive
   linarith
 
 end ConnectedDS

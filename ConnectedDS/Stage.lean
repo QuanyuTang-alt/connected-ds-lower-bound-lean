@@ -140,7 +140,7 @@ end Stage
 theorem lower_bound_of_stages {a b c u v : ℝ} (hc : 0 < c) (hu : 0 ≤ u) (hv : 0 ≤ v)
     (stages : ∀ᶠ N : ℕ in atTop, ∃ d : Stage N, d.Conditions ∧ d.Bounds a b c u v) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ N : ℕ in atTop,
-      (2 : ℝ) ^ ((N.choose 2 : ℝ) - C * (N : ℝ)^2 / √(log N)) ≤ (count N : ℝ) := by
+      (2 : ℝ) ^ ((N.choose 2 : ℝ) - C * (N : ℝ)^2 / √(log N)) ≤ (connectedCount N : ℝ) := by
   apply lower_bound_of_families hu hv
   filter_upwards [stages, eventual_selection_budget a b c hc] with N h he
   obtain ⟨d, hd, hb⟩ := h

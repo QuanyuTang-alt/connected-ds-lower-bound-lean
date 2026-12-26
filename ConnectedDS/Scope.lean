@@ -1,13 +1,23 @@
 module
 
-public import ConnectedDS.Marked
 public import ConnectedDS.Counting
+public import ConnectedDS.JoinOrder
+public import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 public section
 open scoped Classical
 
 namespace ConnectedDS
+
+/-- Mathlib indexes the eigenvalues with multiplicities in a common order.
+Thus the integer characteristic polynomial tests precisely cospectrality. -/
+theorem adjPoly_eq_iff_eigenvalues_eq {N : ℕ} (G H : SimpleGraph (Fin N)) :
+    adjPoly G = adjPoly H ↔
+      (hermitian_graph G).eigenvalues = (hermitian_graph H).eigenvalues := by
+  change spectrum G = spectrum H ↔ _
+  rw [(hermitian_graph G).eigenvalues_eq_eigenvalues_iff (hermitian_graph H),
+    char_realAdj, char_realAdj, overR_injective.eq_iff]
 
 /-- The fixed vertex type in `IsDS` loses no competitors. Equality of the
 two characteristic polynomials first forces equal numbers of vertices. -/
@@ -26,15 +36,15 @@ theorem isDS_iff_all_finite {N : ℕ} (G : SimpleGraph (Fin N)) :
   exact h (Fin N) H he
 
 /-- Equivalently, the count is the number of different characteristic
-polynomials attained by connected DS graphs. The map to spectra is injective
+polynomials attained by all DS graphs. The map to spectra is injective
 on the quotient precisely because its representatives are DS. -/
 theorem count_eq_spectra (N : ℕ) :
     count N = Nat.card {p : Polynomial ℤ // ∃ G : SimpleGraph (Fin N),
-      G.Connected ∧ IsDS G ∧ adjPoly G = p} := by
+      IsDS G ∧ adjPoly G = p} := by
   let S := {p : Polynomial ℤ // ∃ G : SimpleGraph (Fin N),
-    G.Connected ∧ IsDS G ∧ adjPoly G = p}
+    IsDS G ∧ adjPoly G = p}
   let f : Quotient (isoSetoid N) → S := Quotient.lift
-    (fun G => ⟨adjPoly G.val, G.val, G.property.1, G.property.2, rfl⟩)
+    (fun G => ⟨adjPoly G.val, G.val, G.property, rfl⟩)
     (by
       intro G H h
       obtain ⟨e⟩ := (show Nonempty (G.val ≃g H.val) from h)
@@ -48,8 +58,8 @@ theorem count_eq_spectra (N : ℕ) :
       | _ H =>
         intro he
         have hh : adjPoly G.val = adjPoly H.val := congrArg Subtype.val he
-        exact Quotient.sound (G.property.2 H.val hh.symm)
-  · rintro ⟨p,G,hc,hd,rfl⟩
-    exact ⟨Quotient.mk (isoSetoid N) ⟨G,hc,hd⟩, rfl⟩
+        exact Quotient.sound (G.property H.val hh.symm)
+  · rintro ⟨p,G,hd,rfl⟩
+    exact ⟨Quotient.mk (isoSetoid N) ⟨G,hd⟩, rfl⟩
 
 end ConnectedDS

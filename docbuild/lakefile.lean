@@ -43,7 +43,7 @@ package_facet docs (pkg) : FilePath := do
     IO.FS.writeFile page linked
     let index := out / "doc" / "index.html"
     let home ← IO.FS.readFile index
-    let intro := "<h1>Connected graphs determined by their adjacency spectrum</h1>" ++
+    let intro := "<h1>Logarithmic asymptotics for the number of graphs determined by their spectrum</h1>" ++
       "<p>Quanyu Tang and Wei Wang</p>" ++
       "<p><a href=\"./Challenge.html#ConnectedDS.main\">Main theorem</a> · " ++
       "<a href=\"./Challenge.html\">Definitions and statement</a></p>"

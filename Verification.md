@@ -22,9 +22,14 @@ deliberate `sorry` in the theorem statement. The definitions are complete.
 [Solution.lean](Solution.lean) imports the proof library independently of
 the challenge. The proof uses only Lean's standard axioms `propext`,
 `Classical.choice` and `Quot.sound`. The [audit](verification/Audit.lean)
-prints the transitive axiom dependencies.
+checks the count against an explicit description in terms of adjacency
+polynomials, with no connectedness requirement on either graph. It also
+prints the transitive axiom dependencies of the main theorem, the connected
+lower bound and the lemmas relating the two counts and the two descriptions
+of cospectrality.
 
-The [comparison configuration](comparator.json) selects `ConnectedDS.main`.
+The [comparison configuration](comparator.json) selects `ConnectedDS.main`,
+the logarithmic lower bound of `thm:count` for all unlabelled DS graphs.
 Every definition is fixed in the challenge, so there are no unspecified
 definition values for the solution to supply. The source checks also compare
 the definition text and theorem signatures.
@@ -72,8 +77,7 @@ in `docbuild/`. The reference is in `docbuild/.lake/build/doc/Challenge.html`.
 ## Provenance
 
 [formalization.yaml](formalization.yaml) records the manuscript, the
-role of Codex and the scope of the review. The development was checked
-by the same agent that wrote it. No independent human review is claimed.
+role of Codex and the scope of the review. No independent human review is claimed.
 
 The repository uses the [Apache 2.0 license](LICENSE). The verification
 scripts and workflow draw on the [Palomar starter project](https://github.com/PalomarRegistry/PalomarTemplate/tree/40509cb5b9a2721d6b662ad4f44dcb59e1b7d3b6).

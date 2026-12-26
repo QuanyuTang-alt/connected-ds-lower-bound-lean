@@ -8,17 +8,22 @@ auxiliary data. The final theorem counts ordinary graphs.
 
 ## 1. What the theorem counts
 
-[Definitions](ConnectedDS/Definitions.lean) uses the characteristic
-polynomial of the integer adjacency matrix. This is the manuscript's
-cospectrality test. The polynomial has degree equal to the number of
-vertices, so a cospectral graph admits a labelling on the same finite
-vertex type. The labelling starts at zero in Lean.
+In the manuscript, $D_N$ counts all unlabelled simple undirected graphs
+on $N$ vertices that are determined by their adjacency spectrum (DS).
+Both the graph and any cospectral competitor may be disconnected.
+[Definitions](ConnectedDS/Definitions.lean) uses `Fin N` to label the
+vertices. The relation `isoSetoid` identifies isomorphic DS graphs, so
+`count N` counts each isomorphism class once.
 
-[Scope](ConnectedDS/Scope.lean) proves the relabelling equivalence and
-identifies the quotient count with a count of distinct spectra.
-[Counting](ConnectedDS/Counting.lean) supplies the lower bound used in
-the proof. An injective family of spectra gives the same number of
-isomorphism classes without dividing by the number of labellings.
+[Scope](ConnectedDS/Scope.lean) verifies three points about this definition.
+
+- `adjPoly_eq_iff_eigenvalues_eq` relates equality of the integer adjacency
+  characteristic polynomials to equality of the eigenvalues with multiplicity.
+- `isDS_iff_all_finite` covers competitors on arbitrary finite vertex sets.
+  The degree of the characteristic polynomial gives the number of vertices,
+  so every competitor can be relabelled on `Fin N`.
+- `count_eq_spectra` identifies $D_N$ with the number of distinct spectra
+  attained by DS graphs of order $N$.
 
 ## 2. Construct a large family of inputs
 
@@ -78,17 +83,17 @@ the generating inputs survive, with pairwise distinct spectra.
 into exactly the requested number of vertices. [RunMachine](ConnectedDS/RunMachine.lean)
 combines the recognition and size estimates. [Existence](ConnectedDS/Existence.lean)
 chooses all parameters and applies the counting argument for every
-sufficiently large order. [Solution](Solution.lean) exports the conclusion.
+sufficiently large order.
 
-To see the size of the error term, let $m$ denote the effective input size
+To see the size of the error term, let $q=n-r$ be the effective input size
 used in [TrialEstimate](ConnectedDS/TrialEstimate.lean). The construction
-gives at least $2^{\binom{m}{2}}$ generating inputs and bounds $N-m$ by
+gives at least $2^{\binom{q}{2}}$ generating inputs and bounds $N-q$ by
 $uN/\sqrt{\log N}$ for a fixed positive $u$. The loss in the exponent is
 at most
 
 $$
-\binom{N}{2}-\binom{m}{2}+1
-= \frac{(N-m)(N+m-1)}{2}+1
+\binom{N}{2}-\binom{q}{2}+1
+= \frac{(N-q)(N+q-1)}{2}+1
 \leq \frac{uN^2}{\sqrt{\log N}}+1.
 $$
 
@@ -96,44 +101,62 @@ $$
 absolute constant. The abstract estimates allow a further loss in the
 input count. The final application sets its coefficient to zero.
 
+## 5. Pass from the constructed graphs to the main theorem
+
+The construction gives connected graphs. The manuscript explains why
+just before the figure labelled `fig:assembly`. Write $D_N^{\mathrm{con}}$
+for the number of connected DS classes on $N$ vertices. In Lean,
+`Scheme.lower` gives an exponential lower bound for this number,
+`connectedCount N`. Distinct connected DS classes stay distinct among
+all DS graphs because both counts use the same graph isomorphisms.
+[Counting](ConnectedDS/Counting.lean) proves this inclusion as
+`connectedCount_le_count`. Thus for one absolute constant $C>0$ and
+every sufficiently large $N$,
+
+$$
+0 < 2^{\binom{N}{2}-C N^2/\sqrt{\log N}}
+\leq D_N^{\mathrm{con}} \leq D_N.
+$$
+
+The strict positivity justifies taking the base-two logarithm. This gives
+the manuscript's theorem `thm:count`, formalized as
+[`ConnectedDS.main`](Solution.lean).
+
+$$
+\log_2 D_N \geq \binom{N}{2}-C\frac{N^2}{\sqrt{\log N}}.
+$$
+
+Lean uses `Real.logb 2` on the left and the natural logarithm `Real.log`
+under the square root. The same constant works for all sufficiently large
+natural numbers, as expressed by the filter `atTop`.
+
 ## Relation to the informal argument
 
-The source is the authors' version 7 manuscript, identified in
-[formalization.yaml](formalization.yaml). The manuscript names two
-external results, the real spectral theorem and Dirichlet's theorem on primes in
-arithmetic progressions. The proof uses Mathlib's proofs of both results.
-See [SpectralRank](ConnectedDS/SpectralRank.lean) and
+The source is Quanyu Tang and Wei Wang's *Logarithmic asymptotics for the
+number of graphs determined by their spectrum*, supplied as
+`Logarithmic_asymptotics_for_DS_graphs_v2.tex`. The Lean development uses
+Mathlib's proofs of the real spectral theorem and Dirichlet's theorem on
+primes in arithmetic progressions. See [SpectralRank](ConnectedDS/SpectralRank.lean) and
 [FormExists](ConnectedDS/FormExists.lean).
 
-Some finite estimates and intermediate proofs differ. For example, the
-binary-sum estimate uses an energy argument, and the location of cliques
-uses a variance estimate in an eigenbasis. The changes leave the statement
-and its quantifiers intact.
-The formalization targets the final theorem. It gives no practical
-threshold for the onset of the bound.
+The table matches proof ideas in the manuscript to Lean declarations.
+Intermediate statements and estimates can differ. For example, the
+manuscript derives a surviving fraction of $1-o(1)$ from `prop:core` and
+`prop:encode`. Lean proves that at least half survive, which costs at most
+one bit in the final bound. Neither the statement nor the proof of
+`ConnectedDS.main` gives a practical threshold for $N$.
 
-The following links locate the main arguments by manuscript label.
-Each entry points to a relevant Lean declaration. Several span a chain
-of lemmas with different intermediate statements.
-
-| Label | Mathematical step | Lean declaration |
+| Manuscript label | Mathematical step | Related Lean declarations |
 | --- | --- | --- |
-| `graphs` | Count isomorphism classes | [`count`](ConnectedDS/Definitions.lean) |
-| `identify` | Identify a generating input | [`identify_code`](ConnectedDS/CoefficientLists.lean) |
-| `unitext` | Complete an integer matrix | [`unit_extension`](ConnectedDS/UnitExtension.lean) |
-| `orbits` | Choose representatives | [`core_reps`](ConnectedDS/OrbitReps.lean) |
-| `input` | Build the two families | [`Window.families`](ConnectedDS/InputTheorem.lean) |
-| `sep` | Bound collisions for affine maps | [`separation`](ConnectedDS/Separation.lean) |
-| `subst` | Evaluate one variable | [`pole_step`](ConnectedDS/Substitution.lean) |
-| `iteration` | Evaluate successive variables | [`iteration`](ConnectedDS/Iteration.lean) |
-| `subs` | Realize the substitutions | [`engine_encodes`](ConnectedDS/Apparatus.lean) |
-| `walkcounts` | Recover integer moments | [`equal_moments`](ConnectedDS/Calibration.lean) |
-| `shortpaths` | Recognize the two paths | [`restore_core`](ConnectedDS/RestoreArm.lean) |
-| `reader` | Recover the marked base | [`unpacks`](ConnectedDS/UnpackReader.lean) |
-| `size` | Allocate the vertices | [`allocate`](ConnectedDS/Dimensions.lean) |
-| `precovery` | Reconstruct a competitor | [`comparison`](ConnectedDS/Reassemble.lean) |
-| `alllists` | Identify the list parameters | [`read_lists`](ConnectedDS/ReadLists.lean) |
-| `unitsback` | Transfer the determinant conditions | [`transfer_units`](ConnectedDS/CoreSupport.lean) |
-| `pick` | Choose a common attachment | [`choose_attachment`](ConnectedDS/ChooseAttachment.lean) |
-| `dsjoin` | Obtain distinct connected DS graphs | [`survivors`](ConnectedDS/Stage.lean) |
-| `main` | Discharge all construction hypotheses | [`trials` and `lower`](ConnectedDS/Existence.lean) |
+| `lem:gram` | Recover a generating marked graph from walk moments | [`iso_of_moments`](ConnectedDS/MarkedGraph.lean) |
+| `eq:poly`, `lem:coeff` | Identify a generating input from the determinant coefficients | [`code` and `identify_code`](ConnectedDS/CoefficientLists.lean) |
+| `lem:completion` | Complete a symmetric integer matrix | [`unit_extension`](ConnectedDS/UnitExtension.lean) |
+| `sec:walks`, `prop:core` | Count marked types and construct the two families | [`core_reps`](ConnectedDS/OrbitReps.lean), [`Window.families`](ConnectedDS/InputTheorem.lean) |
+| `lem:sep` | Bound collisions under a rational substitution | [`separation`](ConnectedDS/Separation.lean), [`pole_step`](ConnectedDS/Substitution.lean) |
+| `lem:read` | Recover short walk counts and the marked base | [`equal_moments`](ConnectedDS/Calibration.lean), [`unpacks`](ConnectedDS/UnpackReader.lean) |
+| `lem:cells` | Recognize the graph encoding the signed matrices | [`recognition`](ConnectedDS/CellRecognition.lean) |
+| `sec:assembly` | Realize the substitutions and fit the prescribed order | [`engine_encodes`](ConnectedDS/Apparatus.lean), [`allocate`](ConnectedDS/Dimensions.lean) |
+| `lem:words` | Recover the same attachment in a cospectral graph | [`read_lists`](ConnectedDS/ReadLists.lean), [`Prepared.recover`](ConnectedDS/TrialSetup.lean) |
+| `sec:assembly`, `prop:encode` | Apply successive substitutions and choose one attachment | [`iteration`](ConnectedDS/Iteration.lean), [`choose_attachment`](ConnectedDS/ChooseAttachment.lean) |
+| `eq:join`, `prop:encode` | Show that the surviving inputs give DS graphs with distinct spectra | [`cancel_code`](ConnectedDS/CoefficientLists.lean), [`survivors`](ConnectedDS/Stage.lean) |
+| `thm:count` | Deduce the logarithmic bound for all unlabelled DS graphs | [`Scheme.lower`](ConnectedDS/Existence.lean), [`connectedCount_le_count`](ConnectedDS/Counting.lean), [`ConnectedDS.main`](Solution.lean) |

@@ -4,10 +4,10 @@ public import ConnectedDS.Existence
 public import ConnectedDS.Scope
 
 /-!
-# Connected graphs determined by their adjacency spectrum
+# Logarithmic asymptotics for graphs determined by their spectrum
 
-`ConnectedDS.Scheme.lower` combines the counting argument and the graph
-construction. `ConnectedDS.isDS_iff_all_finite` and `ConnectedDS.count_eq_spectra`
-explain the graph conventions. The independently auditable statement is in `Challenge.lean`.
-`Solution.lean` exports the result under the name compared by Palomar.
+`ConnectedDS.Scheme.lower` bounds the connected subfamily.
+`ConnectedDS.connectedCount_le_count` transfers this bound to all DS graphs.
+`ConnectedDS.Scope` explains the graph and spectrum conventions.
+`Solution.lean` proves the logarithmic bound stated independently in `Challenge.lean`.
 -/

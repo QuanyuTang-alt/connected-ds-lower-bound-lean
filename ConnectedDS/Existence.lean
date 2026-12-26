@@ -30,11 +30,11 @@ theorem trials (l : ℕ) (hl : 20000 ≤ l) :
   exact run_machine hT.encode hl g h (hq S h) hw ht he hT.roles hT.ports hT.sites hT.bits
 
 /-- Assembly of the generating inputs, the two independent lists and the
-clique reader, for every sufficiently large order. -/
+clique reader, giving a lower bound for the connected DS subfamily. -/
 theorem lower :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ N : ℕ in atTop,
       (2 : ℝ) ^ ((N.choose 2 : ℝ) - C * (N : ℝ)^2 / Real.sqrt (Real.log N)) ≤
-        (count N : ℝ) := by
+        (connectedCount N : ℝ) := by
   exact lower_bound_of_experiments (a := tagCost 20000) (b := 1) (c := 1)
     (u := allowance (coefficient (Tags 20000))) (v := 0)
     (by norm_num) (by unfold allowance; positivity) le_rfl (trials 20000 le_rfl)
