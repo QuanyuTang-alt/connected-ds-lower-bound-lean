@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Check source requirements before builds; full Palomar verification is still required.
+"""Check source requirements and configure the Linux CI archive before builds.
 
 Scanner functions follow PalomarSubmission/scripts/source_requirements.py.
+Full Palomar verification is still required.
 """
 import os
 import re
@@ -78,6 +79,20 @@ def lean_source_files(root: Path) -> list[Path]:
     return files
 
 
+def configure_ci_archive() -> None:
+    """Keep the second, GitHub-specific cache small on hosted Linux runners."""
+    if (os.getenv("GITHUB_ACTIONS") != "true" or os.getenv("RUNNER_OS") != "Linux"
+            or os.getenv("GITHUB_JOB") not in {"build", "docs", "comparator"}
+            or os.getenv("TAR_OPTIONS")):
+        return
+    # lean-action gets the pinned dependencies from Mathlib's cache. Packing
+    # them all again with GNU tar exhausts the disk on standard runners.
+    # Keep the local files in place for Lake, Comparator and doc-gen4.
+    print("Excluding .lake/packages from the GitHub Actions tar archive.")
+    with Path(os.environ["GITHUB_ENV"]).open("a", encoding="utf-8") as env:
+        env.write("TAR_OPTIONS=--exclude=.lake/packages\n")
+
+
 def main() -> int:
     root = Path(__file__).resolve().parents[1]
     failed = False
@@ -99,6 +114,8 @@ def main() -> int:
         if physical_lines(text) > 10_000:
             print(f"{relative}: exceeds 10,000 lines; split into smaller modules")
             failed = True
+    if not failed:
+        configure_ci_archive()
     return int(failed)
 
 

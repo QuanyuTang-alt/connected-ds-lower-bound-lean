@@ -49,12 +49,22 @@ the proof, generates documentation, and runs Comparator. The comparison
 script also prints the axiom report. These checks are separate from
 [Palomar registration](https://palomar-registry.org/how-to-submit).
 
-The optional [documentation project](docbuild/lakefile.toml) builds an
-API reference for the definitions and theorem in `Challenge.lean`. Its
-`PalomarTemplate:docs` target keeps the name used in the starter workflow.
-The proof uses the root project only. To generate the reference, run
-`lake build PalomarTemplate:docs` in `docbuild/` after fetching the
-Mathlib cache.
+On the Linux runners the [preflight script](scripts/check-lean-sources.py)
+excludes `.lake/packages` from the GitHub Actions tar archive. The workflow
+already downloads Mathlib's own cache. Archiving that directory a second
+time can exhaust the runner's disk. All dependencies remain available to
+the build and the checkers.
+
+The optional [documentation project](docbuild/lakefile.lean) builds an
+API reference for the four definitions and theorem in `Challenge.lean`.
+Its `PalomarTemplate:docs` target keeps the name used in the starter
+workflow. It runs [doc-gen4](docbuild/api/lakefile.toml) on the compiled
+challenge and checks that the generated page includes all five declarations.
+Limiting the index to that module avoids regenerating thousands of Mathlib
+pages on each run. The proof uses the root project only.
+
+After fetching the Mathlib cache, run `lake build PalomarTemplate:docs`
+in `docbuild/`. The reference is in `docbuild/.lake/build/doc/Challenge.html`.
 
 ## Provenance
 

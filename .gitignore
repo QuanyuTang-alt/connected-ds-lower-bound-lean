@@ -1,5 +1,6 @@
 /.lake/
 /docbuild/.lake/
+/docbuild/api/.lake/
 /.vscode/
 *.tex
 *.pdf
