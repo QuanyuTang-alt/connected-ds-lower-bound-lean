@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Adapted from PalomarRegistry/PalomarTemplate. CI fetches the Mathlib
+# cache before this script. Check the source and report transitive axioms too.
 # Judge Solution against Challenge the way Palomar does: with the `lake
 # comparator` that ships in this project's own toolchain, replaying the proof
 # through Lean's kernel and the toolchain's bundled independent kernels
@@ -57,5 +59,7 @@ config["external_kernels"] = {
 pathlib.Path(destination).write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
 PY
 
-lake exe cache get
+python3 scripts/check-statement.py
+ulimit -s 65536
 lake comparator --config "$config"
+lake env lean verification/Audit.lean

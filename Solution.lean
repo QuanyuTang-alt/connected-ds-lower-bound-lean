@@ -1,17 +1,19 @@
 module
 
-public import PalomarTemplate
+public import ConnectedDS
 
 public section
+open scoped Classical
+open Filter
 
-/-!
-# Proved solution
+namespace ConnectedDS
 
-This module may import the full proof development. Comparator checks that the
-declaration below has exactly the same statement as its counterpart in
-`Challenge.lean` and uses only the permitted axioms.
--/
+/-- The lower bound of Tang and Wang. The logarithm is natural, the
+exponential is a real power, and one constant works for all large orders. -/
+theorem main :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ N : ℕ in atTop,
+      (2 : ℝ) ^ ((N.choose 2 : ℝ) - C * (N : ℝ)^2 / Real.sqrt (Real.log N)) ≤
+        (count N : ℝ) := by
+  exact Scheme.lower
 
-theorem PalomarTemplate.main_result (n : ℕ) : n + n = 2 * n := by
-  exact add_self_eq_two_mul n
-
+end ConnectedDS

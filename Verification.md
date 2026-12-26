@@ -1,0 +1,67 @@
+# Verification
+
+The project pins Lean 4.37.1 and Mathlib in [lean-toolchain](lean-toolchain)
+and [lake-manifest.json](lake-manifest.json). Run the following from the
+repository root with [Elan](https://github.com/leanprover/elan) installed.
+
+```sh
+lake exe cache get
+lake build
+lake env lean verification/Audit.lean
+```
+
+On a machine with limited disk space, `bash scripts/cache.sh` fetches just
+the Mathlib imports needed here and their dependencies. It can replace the
+first command. On a machine with limited RAM, set `LEAN_NUM_THREADS=2`
+before building.
+
+## Statement and dependencies
+
+[Challenge.lean](Challenge.lean) imports only Mathlib and contains one
+deliberate `sorry` in the theorem statement. The definitions are complete.
+[Solution.lean](Solution.lean) imports the proof library independently of
+the challenge. The proof uses only Lean's standard axioms `propext`,
+`Classical.choice` and `Quot.sound`. The [audit](verification/Audit.lean)
+prints the transitive axiom dependencies.
+
+The [comparison configuration](comparator.json) selects `ConnectedDS.main`.
+Every definition is fixed in the challenge, so there are no unspecified
+definition values for the solution to supply. The source checks also compare
+the definition text and theorem signatures.
+
+## Linux verification
+
+Use a fresh checkout on Linux with Python 3 and Bubblewrap installed and
+unprivileged user namespaces available. The following commands fetch the
+dependencies, build both modules in Comparator's sandbox and check the
+exported result using Lean, NanoDa and con-ron.
+
+```sh
+python3 scripts/check-lean-sources.py
+python3 scripts/check-statement.py
+bash scripts/cache.sh
+bash scripts/verify-comparator.sh
+```
+
+The [GitHub Actions workflow](.github/workflows/ci.yml) comes from
+the Palomar starter project. It checks the metadata and license, builds
+the proof, generates documentation, and runs Comparator. The comparison
+script also prints the axiom report. These checks are separate from
+[Palomar registration](https://palomar-registry.org/how-to-submit).
+
+The optional [documentation project](docbuild/lakefile.toml) builds an
+API reference for the definitions and theorem in `Challenge.lean`. Its
+`PalomarTemplate:docs` target keeps the name used in the starter workflow.
+The proof uses the root project only. To generate the reference, run
+`lake build PalomarTemplate:docs` in `docbuild/` after fetching the
+Mathlib cache.
+
+## Provenance
+
+[formalization.yaml](formalization.yaml) records the manuscript, the
+role of Codex and the scope of the review. The development was checked
+by the same agent that wrote it. No independent human review is claimed.
+
+The repository uses the [Apache 2.0 license](LICENSE). The verification
+scripts and workflow draw on the [Palomar starter project](https://github.com/PalomarRegistry/PalomarTemplate/tree/40509cb5b9a2721d6b662ad4f44dcb59e1b7d3b6).
+The manuscript is separate from this distribution.
